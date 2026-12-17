@@ -1,0 +1,31 @@
+# Нормализация переводов строк: в репозитории всё хранится в LF, чтобы
+# диффы не распухали от CRLF на разных машинах.
+* text=auto eol=lf
+
+*.rs    text
+*.js    text
+*.json  text
+*.toml  text
+*.yml   text
+*.md    text
+*.css   text
+*.html  text
+*.svg   text
+*.txt   text
+*.xml   text
+
+# Windows-скрипты: в рабочей копии должны оставаться CRLF
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# Бинарные файлы — git не должен пытаться их нормализовать
+*.dll   binary
+*.exe   binary
+*.data  binary
+*.wasm  binary
+*.gz    binary
+*.png   binary
+*.ico   binary
+*.mp4   binary
+*.zip   binary

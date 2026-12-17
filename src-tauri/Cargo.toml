@@ -1,0 +1,111 @@
+[package]
+name = "seg-emulator"
+version = "0.1.1050"
+description = "Modern Sega & Nintendo emulator"
+authors = ["you"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "seg_emulator_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# The executable users see is MARIN.exe. Without this target Cargo names the
+# binary after the package and ships `seg-emulator.exe`, which is the pre-rebrand
+# name. Naming the bin target here (rather than tauri.conf's `mainBinaryName`,
+# which only renames during `tauri build`) means dev builds carry the right name
+# too. The package and lib names stay as they are — they are internal and appear
+# nowhere the user can see.
+[[bin]]
+name = "MARIN"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+rfd = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+# In-app LAN netplay: native socket.io relay server (no Node.js).
+socketioxide = { version = "0.14", features = ["extensions", "state"] }
+axum = "0.7"
+tower-http = { version = "0.5", features = ["cors"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "sync", "time"] }
+indexmap = "2"
+local-ip-address = "0.6"
+
+# Peek inside .zip archives to auto-detect the console (archive_first_rom). Lean
+# feature set — retro ROM zips are stored/deflated, so no bzip2/zstd/aes needed.
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+# ROM hacks and fan translations — see src/hacks.rs. Bindings to Floating IPS,
+# the reference patcher for the IPS/BPS/UPS formats every hack ships as. BPS and
+# UPS carry the source ROM's checksum, so the crate refuses a patch built for a
+# different dump instead of silently producing a broken game.
+flips = "0.2"
+
+# CRC32 of a ROM — the key every ROM-hack catalogue is indexed by, and the only
+# way to tell an IPS patch is being applied to the right dump (the format carries
+# no checksum of its own, unlike BPS/UPS).
+crc32fast = "1"
+
+# The SNES hack set is published as a .7z, which the zip reader cannot open —
+# 473 hacks, a fifth of the catalogue. Default features are off on purpose: they
+# add AES decryption, bzip2 and the ENCODER, none of which apply to reading an
+# LZMA archive, and turning them off takes the dependency tree from 41 crates to
+# 6 (a second copy of sha2 among them).
+sevenz-rust2 = { version = "0.21", default-features = false }
+
+# Self-update: fetch the XML manifest, stream the installer, verify its digest.
+# reqwest keeps its default TLS (schannel on Windows) so the OS root store is
+# used and no certificate bundle has to be shipped alongside the app.
+reqwest = "0.12"
+quick-xml = "0.37"
+sha2 = "0.10"
+semver = "1"
+
+# Title screens are handed to the webview as `data:` URLs — see hack_shot. The
+# crate is already in the tree via reqwest/tauri, so naming it here costs
+# nothing but the line.
+base64 = "0.22"
+
+# Native PS1 via libretro (SwanStation) — see src/psx/. Rust owns the game
+# thread + audio; frames are pulled by JS via psx_pull_frame and blitted into
+# #psxCanvas.
+libloading = "0.8"
+cpal = "0.15"
+
+# Rumble for DirectInput pads Chromium exposes no vibrationActuator for — see
+# src/rumble.rs. Raw HID output reports only; no driver is installed and the
+# in-box HID driver keeps owning the device.
+hidapi = "2"
+
+# Native PS1 hardware renderer: a WGL context for SwanStation's OpenGL backend
+# (src/psx/glhost.rs). The crate is already in the tree via Tauri — this only
+# turns on the feature sets we call into.
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.61"
+features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_OpenGL",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+# `#[tokio::test]` for the async half of hacks.rs. The runtime itself is already
+# a dependency (netplay's relay server); only the attribute macro is missing from
+# the feature set it is built with there.
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
+# The 7z ENCODER, needed only to build a fixture archive for the extract_7z test
+# (library.rs). Kept out of the shipped tree on purpose — the release build uses
+# the reader alone (default-features off above). Resolver v2 (edition 2021) does
+# not leak a dev-only feature into `cargo build`, so this stays test-only.
+sevenz-rust2 = { version = "0.21", default-features = false, features = ["compress"] }
+
+[profile.dev]
+incremental = true

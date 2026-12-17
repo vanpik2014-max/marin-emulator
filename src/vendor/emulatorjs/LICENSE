@@ -1,0 +1,16 @@
+EmulatorJS
+Copyright (C) 2022-2024 Ethan O'Brien
+
+EmulatorJS is licensed under the GNU General Public License version 3
+(GPL-3.0). The full text of the GPL-3.0 is in the LICENSE file at the
+root of this repository.
+
+Upstream: https://github.com/EmulatorJS/EmulatorJS
+Version bundled in MARIN: 4.2.3
+
+This copy has been MODIFIED for MARIN. Per GPL-3.0 section 5(a), the
+modifications are documented in MARIN-CHANGES.md in this directory.
+
+The libretro emulation cores under data/cores/ are separate programs
+with their own licenses; see THIRD-PARTY-LICENSES.md at the repository
+root for the per-core license list.

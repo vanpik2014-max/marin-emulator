@@ -1,0 +1,98 @@
+[
+  {
+    "key": "2xScaleHQ.glslp",
+    "file": "2xScaleHQ.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "4xScaleHQ.glslp",
+    "file": "4xScaleHQ.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "bicubic",
+    "file": "bicubic.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "crt-aperture.glslp",
+    "file": "crt-aperture.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "crt-beam",
+    "file": "CRT-Beam.glsl",
+    "linear": true,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "crt-caligari",
+    "file": "crt-caligari.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "crt-easymode.glslp",
+    "file": "crt-easymode.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "crt-geom.glslp",
+    "file": "crt-geom.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "crt-lottes",
+    "file": "crt-lottes.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "crt-mattias.glslp",
+    "file": "crt-mattias.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "crt-yeetron",
+    "file": "yeetron.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "crt-zfast",
+    "file": "zfast_crt.glsl",
+    "linear": true,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "mix-frames",
+    "file": "mix_frames.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "sabr",
+    "file": "sabr-v3.0.glsl",
+    "linear": false,
+    "from": "emulatorjs"
+  },
+  {
+    "key": "sharp-bilinear-simple.glslp",
+    "file": "sharp-bilinear-simple.glsl",
+    "linear": true,
+    "from": "marin"
+  },
+  {
+    "key": "xbr-lv2.glslp",
+    "file": "xbr-lv2.glsl",
+    "linear": false,
+    "from": "marin"
+  }
+]

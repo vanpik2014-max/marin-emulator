@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARIN</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- data-pad-skip: the gamepad cursor never enters the title bar (padnav.js).
+         Search needs a keyboard, "Сетевая игра" needs an IP typed in, "Добавить
+         игры" opens a native file dialog, and the window buttons close the app —
+         none of it is pad work, so ↑ from the grid stays in the grid. -->
+    <header class="topbar" data-tauri-drag-region data-pad-skip>
+      <div class="brand" data-tauri-drag-region>
+        <div class="brand-mark">M</div>
+        <div class="brand-text" data-tauri-drag-region>
+          <div class="brand-title">MARIN эмулятор</div>
+          <div class="brand-sub">Sega · Nintendo · Sony</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+          <input id="search" type="text" placeholder="Поиск по библиотеке…" autocomplete="off" />
+        </div>
+        <button id="netBtn" class="btn" title="Игра по локальной сети">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M18 16a3 3 0 0 0-2.4 1.2l-5.2-2.6a3 3 0 0 0 0-1.2l5.2-2.6A3 3 0 1 0 15 7a3 3 0 0 0 .06.6L9.86 10.2a3 3 0 1 0 0 3.6l5.2 2.6A3 3 0 1 0 18 16z"/></svg>
+          Сетевая игра
+        </button>
+        <!-- The «Движок» button stood here. NES and Mega Drive always run on the
+             native core now (engine.js), so there is nothing left to choose. -->
+        <button id="addBtn" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
+          Добавить игры
+        </button>
+        <div class="win-controls">
+          <button class="win-btn" data-win="min" title="Свернуть" aria-label="Свернуть"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true"><rect y="5" width="11" height="1" fill="currentColor"/></svg></button>
+          <button class="win-btn" data-win="max" title="Развернуть" aria-label="Развернуть"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true"><rect x="0.5" y="0.5" width="10" height="10" fill="none" stroke="currentColor"/></svg></button>
+          <button class="win-btn win-close" data-win="close" title="Закрыть" aria-label="Закрыть"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true"><path d="M1 1L10 10M10 1L1 10" stroke="currentColor" stroke-width="1.3"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="body">
+      <aside class="sidebar">
+        <div class="side-section">
+          <div class="side-label">Библиотека</div>
+          <!-- data-pad-tabs: LB/RB on a gamepad step through this row (padnav.js). -->
+          <nav id="filters" class="filters" data-pad-tabs></nav>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div id="grid" class="grid"></div>
+        <div id="empty" class="empty" hidden>
+          <div class="empty-art">🎮</div>
+          <h2>Библиотека пуста</h2>
+          <p>Добавь свои ROM-файлы, чтобы начать играть.</p>
+          <button id="emptyAdd" class="btn btn-primary">Добавить игры</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Import progress. A PS1 rip is hundreds of megabytes, so the copy into the
+       MARIN catalogue is not instant and must not look like a frozen window. -->
+  <div id="importBar" class="import-bar" hidden>
+    <div class="import-spin"></div>
+    <div class="import-text" id="importText"></div>
+  </div>
+
+  <div id="netModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Игра по локальной сети</h2>
+        <button id="netClose" class="modal-x" aria-label="Закрыть">×</button>
+      </div>
+
+      <div id="netStatus" class="net-status" hidden></div>
+
+      <div class="net-cols">
+        <section class="net-col">
+          <div class="net-col-title">🖥 Создать сервер</div>
+          <p class="net-desc">Стать хостом. Приложение поднимет сервер на этом ПК; продиктуй свой адрес второму игроку.</p>
+          <button id="netCreate" class="btn btn-primary net-wide">Создать сервер</button>
+        </section>
+
+        <section class="net-col">
+          <div class="net-col-title">🔌 Подключиться</div>
+          <p class="net-desc">Ввести адрес хоста, который тебе продиктовали (например <code>192.168.1.42</code>).</p>
+          <input id="netHost" type="text" class="net-input" placeholder="IP хоста" autocomplete="off" />
+          <button id="netConnect" class="btn net-wide">Подключиться</button>
+          <div id="netRecents" class="net-recents" hidden></div>
+        </section>
+      </div>
+
+      <p class="net-hint">Запусти <b>одну и ту же игру</b> у обоих игроков — соединение и синхронизация установятся автоматически. Поддерживаются <b>NES</b> и <b>Sega Genesis</b>.</p>
+      <button id="netOff" class="net-off" hidden>Отключить сеть</button>
+    </div>
+  </div>
+
+  <!-- Which engine runs NES and Mega Drive solo play (engine.js). UNREACHABLE:
+       the button that opened it is gone and both consoles are native now — the
+       markup stays so putting the choice back is one button, not a rewrite.
+       initEngineModal() finds no #engBtn and returns without wiring any of it. -->
+  <div id="engModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Движок эмуляции</h2>
+        <button id="engClose" class="modal-x" aria-label="Закрыть">×</button>
+      </div>
+      <p class="net-desc">
+        NES и Sega могут работать на встроенном движке (как раньше) или на нативном ядре —
+        том же, на котором уже идут PS1 и сетевая игра. Нативное точнее по таймингам и
+        звуку, и умеет второго игрока на отдельном порту.
+      </p>
+      <div id="engList" class="eng-list"></div>
+      <p class="net-hint">
+        ⚠ <b>Быстрые сохранения не переносятся между движками</b> — это слепок памяти
+        конкретной сборки ядра. Переключишь обратно — старые сохранения снова читаются.
+        Сохранения внутри игры (батарейка в картридже) работают на обоих.
+      </p>
+    </div>
+  </div>
+
+  <!-- ROM hacks and fan translations for one game — opened from the "+" badge on
+       its card (app.js), filled by patches.js. It lives here and not in the
+       player because a hack rewrites the ROM: it cannot be applied to a running
+       game, only installed as a library entry of its own. -->
+  <div id="patchModal" class="modal" hidden>
+    <div class="modal-card patch-modal">
+      <div class="modal-head">
+        <h2>Модификации и переводы</h2>
+        <button id="patchClose" class="modal-x" aria-label="Закрыть">×</button>
+      </div>
+      <div class="patch-game" id="patchTitle"></div>
+      <input id="patchSearch" class="cheat-db-search" type="text" placeholder="Поиск по описанию…" autocomplete="off" />
+      <div class="cheat-db-body" id="patchBody"></div>
+      <div class="ctl-hint" id="patchHint"></div>
+    </div>
+  </div>
+
+  <div id="updModal" class="modal" hidden>
+    <div class="modal-card upd-card">
+      <div class="modal-head">
+        <h2>Доступно обновление</h2>
+        <button id="updClose" class="modal-x" aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="upd-version" id="updVersion"></div>
+      <p class="upd-notes" id="updNotes" hidden></p>
+      <div class="upd-error" id="updError" hidden></div>
+
+      <div class="upd-progress" id="updProgress" hidden>
+        <div class="upd-track"><div class="upd-bar" id="updBar"></div></div>
+        <div class="upd-status" id="updStatus"></div>
+      </div>
+
+      <p class="net-hint">Установщик скачается и запустится, а MARIN закроется — это нужно, чтобы обновить файлы программы. Сохранения, обложки и настройки останутся на месте.</p>
+
+      <div class="upd-actions" id="updActions">
+        <button id="updInstall" class="btn btn-primary">Обновить</button>
+        <button id="updLater" class="btn">Позже</button>
+        <button id="updSkip" class="upd-link">Пропустить эту версию</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="titlebar.js"></script>
+  <script type="module" src="updater.js"></script>
+  <script type="module" src="netplay.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

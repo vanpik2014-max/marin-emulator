@@ -1,0 +1,31 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Build output
+dist/
+
+# Ядра эмуляции: это отдельные проекты libretro, они не входят в исходники
+# и качаются отдельно (см. src-tauri/resources/README.md и
+# src/vendor/emulatorjs/data/cores/README.md)
+src-tauri/resources/*.dll
+src/vendor/emulatorjs/data/cores/*.data
+
+# Локальные сборки и готовые архивы — в репозитории им не место
+seg-public.zip
+release/
+*.exe
+*.msi
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+Thumbs.db
+.DS_Store
